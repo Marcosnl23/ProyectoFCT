@@ -1,24 +1,34 @@
-import { Navbar, Container, Button } from 'react-bootstrap';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBars, faSignOutAlt } from '@fortawesome/free-solid-svg-icons';
+import { LogOut, Menu } from "lucide-react";
 
-function AdminHeader({ toggleSidebar }) {
+function AdminHeader({ toggleSidebar, sidebarOpen }) {
   const handleLogout = () => {
-    window.location.href = '/welcome';
+    window.location.href = "/welcome";
   };
 
   return (
-    <Navbar bg="dark" variant="dark">
-      <Container fluid>
-        <Button variant="outline-light" onClick={toggleSidebar}>
-          <FontAwesomeIcon icon={faBars} />
-        </Button>
-        <Navbar.Brand className="ms-2">Marcos Streetwear Admin</Navbar.Brand>
-        <Button variant="outline-light" onClick={handleLogout}>
-          <FontAwesomeIcon icon={faSignOutAlt} /> Salir
-        </Button>
-      </Container>
-    </Navbar>
+    <header className="admin-header on-dark">
+      <div className="admin-header__inner">
+        <button
+          type="button"
+          className="admin-icon-btn"
+          onClick={toggleSidebar}
+          aria-label="Mostrar u ocultar la navegación"
+          aria-controls="admin-navigation"
+          aria-expanded={sidebarOpen}
+        >
+          <Menu size={20} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+        </button>
+
+        <p className="admin-header__brand">
+          Marcos Streetwear <span>Admin</span>
+        </p>
+
+        <button type="button" className="admin-header__logout" onClick={handleLogout}>
+          <LogOut size={18} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+          <span>Salir</span>
+        </button>
+      </div>
+    </header>
   );
 }
 

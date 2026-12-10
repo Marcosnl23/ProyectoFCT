@@ -1,62 +1,56 @@
-import { Nav } from 'react-bootstrap';
-import { Link, useLocation } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faBox, faUsers, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { NavLink } from "react-router-dom";
+import {
+  FolderTree,
+  LayoutDashboard,
+  Package,
+  Ruler,
+  ShoppingCart,
+  Users,
+} from "lucide-react";
+
+// Navegación del panel: una sola librería de iconos (Lucide)
+const enlaces = [
+  { to: "/admin", texto: "Dashboard", Icono: LayoutDashboard, exacto: true },
+  { to: "/admin/productos", texto: "Productos", Icono: Package },
+  { to: "/admin/usuarios", texto: "Usuarios", Icono: Users },
+  { to: "/admin/pedidos", texto: "Pedidos", Icono: ShoppingCart },
+  { to: "/admin/categorias", texto: "Categorías", Icono: FolderTree },
+  { to: "/admin/tallas", texto: "Tallas", Icono: Ruler },
+];
 
 function Sidebar() {
-  const location = useLocation();
-
   return (
-    <div className="sidebar bg-dark text-white min-vh-100">
-      <div className="sidebar-header p-3">
-        <h4 className="text-white">Panel Admin</h4>
-      </div>
-      <Nav className="flex-column">
-        <Nav.Link 
-          as={Link} 
-          to="/admin" 
-          className={`text-white ${location.pathname === '/admin' ? 'active' : ''}`}
-        >
-          <FontAwesomeIcon icon={faHome} className="me-2" /> Dashboard
-        </Nav.Link>
-        <Nav.Link 
-          as={Link} 
-          to="/admin/productos" 
-          className={`text-white ${location.pathname === '/admin/productos' ? 'active' : ''}`}
-        >
-          <FontAwesomeIcon icon={faBox} className="me-2" /> Productos
-        </Nav.Link>
-        <Nav.Link 
-          as={Link} 
-          to="/admin/usuarios" 
-          className={`text-white ${location.pathname === '/admin/usuarios' ? 'active' : ''}`}
-        >
-          <FontAwesomeIcon icon={faUsers} className="me-2" /> Usuarios
-        </Nav.Link>
-        <Nav.Link 
-          as={Link} 
-          to="/admin/pedidos" 
-          className={`text-white ${location.pathname === '/admin/pedidos' ? 'active' : ''}`}
-        >
-          <FontAwesomeIcon icon={faShoppingCart} className="me-2" /> Pedidos
-        </Nav.Link>
-        <Nav.Link 
-          as={Link} 
-          to="/admin/categorias"
-          className={`text-white ${location.pathname === '/admin/categorias' ? 'active' : ''}`} 
-        >
-          <FontAwesomeIcon icon={faBox} className="me-2" /> Categorías
-        </Nav.Link>
-        <Nav.Link
-          as={Link} 
-          to="/admin/tallas"
-          className={`text-white ${location.pathname === '/admin/tallas' ? 'active' : ''}`}
-        >
-          <FontAwesomeIcon icon={faBox} className="me-2" /> Tallas
-        </Nav.Link>
-        
-      </Nav>
-    </div>
+    <aside className="admin-sidebar on-dark">
+      <p className="admin-sidebar__title">Panel</p>
+
+      <nav
+        id="admin-navigation"
+        className="admin-nav"
+        aria-label="Navegación de administración"
+      >
+        {enlaces.map((enlace) => {
+          const Icono = enlace.Icono;
+          return (
+            <NavLink
+              key={enlace.to}
+              to={enlace.to}
+              end={enlace.exacto}
+              className={({ isActive }) =>
+                `admin-nav__link ${isActive ? "is-active" : ""}`
+              }
+            >
+              <Icono
+                size={18}
+                strokeWidth={1.75}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>{enlace.texto}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+    </aside>
   );
 }
 

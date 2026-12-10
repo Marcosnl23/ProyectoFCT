@@ -1,13 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { Container, Row, Col, Card, Alert, Button, Spinner } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import { HeartOff, Trash2 } from "lucide-react";
 import Navbar from "../../common/NavBar";
 import Footer from "../../common/Footer";
-import  useFavoritosStore  from "../../store/useFavoritosStore"; 
+import useFavoritosStore from "../../store/useFavoritosStore";
 import axios from "axios";
-import {jwtDecode} from "jwt-decode"; 
+import { jwtDecode } from "jwt-decode";
+import "../../../css/Favoritos.css";
+
+const precioFormatter = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
 function Favoritos() {
-  const { favoritos, toggleFavorito } = useFavoritosStore(); // Usar Zustand para manejar favoritos
+  const { toggleFavorito } = useFavoritosStore(); // Usar Zustand para manejar favoritos
   const [productos, setProductos] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true); // Estado para el indicador de carga
@@ -67,57 +74,111 @@ function Favoritos() {
   };
 
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <div className="app-shell">
       <Navbar />
-      <Container className="mt-5 pt-5 flex-grow-1">
-        <h2 className="mb-4">Mis Favoritos</h2>
-        {error && <Alert variant="danger">{error}</Alert>}
-        {loading ? (
-          <div className="d-flex justify-content-center align-items-center">
-            <Spinner animation="border" variant="primary" />
-            <span className="ms-2">Cargando tus favoritos...</span>
-          </div>
-        ) : productos.length === 0 ? (
-          <Alert variant="info">No tienes productos en favoritos.</Alert>
-        ) : (
-          <Row xs={1} md={2} lg={3} className="g-4">
-            {productos.map((producto) => (
-              <Col key={producto.id}>
-                <Card className="h-100 shadow-sm">
-                  <div style={{ height: "300px", overflow: "hidden" }}>
-                    <Card.Img
-                      variant="top"
+
+      <main id="main-content" className="favorites-page">
+        <div className="container-site">
+          <header className="favorites-head">
+            <div>
+              <h1 className="t-h1">Favoritos</h1>
+              <p className="favorites-head__meta">
+                {productos.length === 1
+                  ? "1 prenda guardada"
+                  : `${productos.length} prendas guardadas`}
+              </p>
+            </div>
+            <Link className="favorites-head__back" to="/welcome">
+              Volver a la tienda
+            </Link>
+          </header>
+
+          {loading ? (
+            <div className="page-status">
+              <div className="loader" aria-hidden="true" />
+              <p role="status">Cargando tus favoritos…</p>
+            </div>
+          ) : error ? (
+            <div className="state-block state-block--error" role="alert">
+              <h2 className="state-block__title">No se pudieron cargar los favoritos</h2>
+              <p className="state-block__text">{error}</p>
+              <Link className="action-btn action-btn--ghost" to="/welcome">
+                Volver al inicio
+              </Link>
+            </div>
+          ) : productos.length === 0 ? (
+            <div className="state-block favorites-empty">
+              <HeartOff size={32} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+              <h2 className="state-block__title">Todavía no tienes favoritos</h2>
+              <p className="state-block__text">
+                Marca el corazón de las prendas que te interesen y las
+                encontrarás aquí.
+              </p>
+              <Link className="action-btn action-btn--primary" to="/welcome">
+                Explorar la tienda
+              </Link>
+            </div>
+          ) : (
+            <section className="favorites-list" aria-label="Prendas favoritas">
+              <div className="favorites-list__head">
+                <span>Prenda</span>
+                <span>Precio</span>
+              </div>
+
+              {productos.map((producto) => (
+                <article className="favorite-line" key={producto.id}>
+                  <div className="favorite-line__media">
+                    <img
                       src={producto.imagen || "default-image.jpg"}
                       alt={producto.nombre}
-                      style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                      className="favorite-line__img media-outline"
                     />
                   </div>
-                  <Card.Body>
-                    <Card.Title>{producto.nombre}</Card.Title>
-                    <Card.Text>{producto.descripcion}</Card.Text>
-                    {producto.precio && (
-                      <div className="d-flex justify-content-between align-items-center mt-3">
-                        <span className="fw-bold">{producto.precio.toFixed(2)}€</span>
-                      </div>
+
+                  <div className="favorite-line__body">
+                    <h2 className="favorite-line__name">{producto.nombre}</h2>
+                    <p className="favorite-line__meta">
+                      <span className="tag">
+                        REF. {String(producto.id).padStart(3, "0")}
+                      </span>
+                      {producto.categoria?.nombre && (
+                        <span>{producto.categoria.nombre}</span>
+                      )}
+                    </p>
+                  </div>
+
+                  <p className="favorite-line__price">
+                    {producto.precio != null
+                      ? precioFormatter.format(Number(producto.precio))
+                      : "—"}
+                  </p>
+
+                  <div className="favorite-line__actions">
+                    {producto.categoria?.id && (
+                      <Link
+                        className="action-btn action-btn--ghost favorite-line__link"
+                        to={`/categoria/${producto.categoria.id}`}
+                      >
+                        Ver categoría
+                      </Link>
                     )}
-                    {/* Botón para eliminar de favoritos */}
-                    <Button
-                      variant="danger"
-                      className="mt-3"
-                      onClick={() => handleEliminarFavorito(producto.id)} // Llamar a la función de eliminación
+                    <button
+                      type="button"
+                      className="favorite-line__remove"
+                      onClick={() => handleEliminarFavorito(producto.id)}
+                      aria-label={`Quitar ${producto.nombre} de favoritos`}
                     >
-                      Eliminar de Favoritos
-                    </Button>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        )}
-      </Container>
-      <div className="mt-5">
-        <Footer />
-      </div>
+                      <Trash2 size={18} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </section>
+          )}
+        </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }

@@ -1,13 +1,340 @@
-/* Estilos globales */
-body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-      sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+/* ==========================================================================
+   Base global — Marcos Streetwear
+   Se apoya en tokens.css y neutraliza lo justo de Bootstrap sin romperlo.
+   ========================================================================== */
+
+@import "./styles/tokens.css";
+
+/* Reset mínimo ------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 96px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
-  
-  * {
-    box-sizing: border-box;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* Cuerpo y tipografía base ------------------------------------------------
+   Se usa :root body para ganar a la hoja de Bootstrap, que se carga después
+   desde las páginas. */
+:root body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  font-weight: 400;
+  font-variation-settings: "wdth" 100;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--bone);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Enlaces por defecto: cualquier clase del componente puede sobreescribirlo. */
+body a {
+  color: var(--ultramarine);
+  text-underline-offset: 2px;
+}
+
+p {
+  max-width: 68ch;
+}
+
+:root ::selection {
+  background-color: var(--ultramarine);
+  color: var(--paper);
+}
+
+/* Foco visible ------------------------------------------------------------ */
+:root :focus-visible,
+:root:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+/* Sobre superficies oscuras o ultramar el anillo pasa a --paper. */
+.on-dark :focus-visible,
+.on-dark:focus-visible,
+.on-ultramarine :focus-visible,
+.on-ultramarine:focus-visible {
+  outline-color: var(--focus-color-on-dark);
+}
+
+/* Utilidades de tipografía ------------------------------------------------ */
+.t-display {
+  margin: 0;
+  font-size: var(--type-display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 112;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.t-h1 {
+  margin: 0;
+  font-size: var(--type-h1);
+  font-weight: 800;
+  font-variation-settings: "wdth" 105;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.t-h2 {
+  margin: 0;
+  font-size: var(--type-h2);
+  font-weight: 700;
+  font-variation-settings: "wdth" 100;
+  line-height: 1.1;
+}
+
+.t-h3 {
+  margin: 0;
+  font-size: var(--type-h3);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.t-small {
+  font-size: var(--type-small);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.t-tag {
+  font-size: var(--type-tag);
+  font-weight: 700;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Contenedor -------------------------------------------------------------- */
+.container-site {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Imágenes de contenido --------------------------------------------------- */
+.media-outline {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+/* Botones rectangulares --------------------------------------------------- */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--type-small);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease,
+    border-color 120ms ease;
+}
+
+.action-btn:disabled,
+.action-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.action-btn--primary {
+  border-color: var(--ultramarine);
+  background-color: var(--ultramarine);
+  color: var(--paper);
+}
+
+.action-btn--ghost {
+  border-color: var(--ink);
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.action-btn--ink {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .action-btn--primary:hover {
+    border-color: var(--ink);
+    background-color: var(--ink);
+    color: var(--paper);
   }
+
+  .action-btn--ghost:hover,
+  .action-btn--ink:hover {
+    border-color: var(--ultramarine);
+    background-color: var(--ultramarine);
+    color: var(--paper);
+  }
+}
+
+/* Etiqueta física reutilizable ------------------------------------------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-size: var(--type-tag);
+  font-weight: 700;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Estructura de página ---------------------------------------------------- */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.page-status {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: calc(66px + var(--space-6)) var(--gutter) var(--space-7);
+  color: var(--muted);
+  text-align: center;
+}
+
+.page-status .state-block {
+  width: 100%;
+  max-width: 560px;
+  text-align: left;
+}
+
+/* Capas flotantes --------------------------------------------------------- */
+.floating {
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-border);
+}
+
+/* Notificaciones (react-toastify) ---------------------------------------- */
+.toast-site .Toastify__toast {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--type-small);
+  box-shadow: var(--shadow-border);
+  overscroll-behavior: contain;
+}
+
+.toast-site .Toastify__toast-body {
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.toast-site .Toastify__progress-bar {
+  background-color: var(--ultramarine);
+}
+
+.toast-site .Toastify__toast--success .Toastify__toast-icon svg {
+  fill: var(--success);
+}
+
+.toast-site .Toastify__toast--error .Toastify__toast-icon svg {
+  fill: var(--danger);
+}
+
+.toast-site .Toastify__toast--warning .Toastify__toast-icon svg {
+  fill: var(--muted);
+}
+
+.toast-site .Toastify__close-button {
+  color: var(--ink);
+  opacity: 0.7;
+}
+
+/* Estados compartidos ----------------------------------------------------- */
+.state-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper);
+  padding: var(--space-6);
+  color: var(--ink);
+}
+
+.state-block--error {
+  border-color: var(--danger);
+}
+
+.state-block__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-h3);
+  font-weight: 700;
+}
+
+.state-block__text {
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+}
+
+.loader {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--line);
+  border-top-color: var(--ultramarine);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Movimiento reducido ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

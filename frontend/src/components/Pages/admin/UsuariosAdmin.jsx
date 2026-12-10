@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Table, Button, Badge, Modal, Form } from 'react-bootstrap';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faUserShield, 
-  faUser, 
-  faEdit, 
-  faTrash, 
-  faPlus 
-} from '@fortawesome/free-solid-svg-icons';
+import { Table, Modal, Form } from 'react-bootstrap';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 
 function UsuariosAdmin() {
   const [usuarios, setUsuarios] = useState([]);
@@ -131,67 +124,97 @@ function UsuariosAdmin() {
   };
 
   return (
-    <Container fluid>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Gestión de Usuarios</h2>
-        <Button variant="success" onClick={() => handleShowModal('add')}>
-          <FontAwesomeIcon icon={faPlus} /> Nuevo Usuario
-        </Button>
+    <div className="admin-page">
+      <header className="admin-page__head">
+        <div>
+          <h1 className="admin-page__title">Usuarios</h1>
+          <p className="admin-page__meta">
+            {usuarios.length} usuario{usuarios.length === 1 ? '' : 's'} registrado
+            {usuarios.length === 1 ? '' : 's'}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="admin-btn admin-btn--primary"
+          onClick={() => handleShowModal('add')}
+        >
+          <Plus size={18} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+          Nuevo usuario
+        </button>
+      </header>
+
+      <div className="admin-table-wrap">
+        <Table responsive className="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Rol</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usuarios.map(usuario => (
+              <tr key={usuario.id}>
+                <td>{usuario.id}</td>
+                <td>{usuario.username}</td>
+                <td>{usuario.nombre} {usuario.apellidos}</td>
+                <td>{usuario.email}</td>
+                <td>
+                  <span
+                    className={`admin-badge ${
+                      usuario.rol === 'ADMIN' ? 'admin-badge--admin' : 'admin-badge--user'
+                    }`}
+                  >
+                    {usuario.rol}
+                  </span>
+                </td>
+                <td>
+                  <div className="admin-row-actions">
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost admin-btn--icon"
+                      aria-label={`Editar ${usuario.username}`}
+                      onClick={() => handleShowModal('edit', usuario)}
+                    >
+                      <Pencil
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--danger admin-btn--icon"
+                      aria-label={`Eliminar ${usuario.username}`}
+                      onClick={() => handleDelete(usuario.id)}
+                    >
+                      <Trash2
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
       </div>
 
-      <Table responsive striped hover>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Username</th>
-            <th>Nombre</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {usuarios.map(usuario => (
-            <tr key={usuario.id}>
-              <td>{usuario.id}</td>
-              <td>{usuario.username}</td>
-              <td>{usuario.nombre} {usuario.apellidos}</td>
-              <td>{usuario.email}</td>
-              <td>
-                <Badge bg={usuario.rol === 'ADMIN' ? 'danger' : 'primary'}>
-                  {usuario.rol}
-                </Badge>
-              </td>
-              <td>
-                <Button
-                  variant="warning"
-                  size="sm"
-                  className="me-2"
-                  onClick={() => handleShowModal('edit', usuario)}
-                >
-                  <FontAwesomeIcon icon={faEdit} />
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => handleDelete(usuario.id)}
-                >
-                  <FontAwesomeIcon icon={faTrash} />
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-
-      <Modal show={showModal} onHide={() => setShowModal(false)}>
+      <Modal show={showModal} onHide={() => setShowModal(false)} className="admin-modal">
         <Modal.Header closeButton>
           <Modal.Title>
-            {modalMode === 'add' ? 'Nuevo Usuario' : 'Editar Usuario'}
+            {modalMode === 'add' ? 'Nuevo usuario' : 'Editar usuario'}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <Form onSubmit={handleSubmit}>
+          <Form onSubmit={handleSubmit} className="admin-form">
             <Form.Group className="mb-3">
               <Form.Label>Username</Form.Label>
               <Form.Control
@@ -255,13 +278,13 @@ function UsuariosAdmin() {
               </Form.Select>
             </Form.Group>
 
-            <Button type="submit" variant="primary">
-              {modalMode === 'add' ? 'Crear Usuario' : 'Guardar Cambios'}
-            </Button>
+            <button type="submit" className="admin-btn admin-btn--primary">
+              {modalMode === 'add' ? 'Crear usuario' : 'Guardar cambios'}
+            </button>
           </Form>
         </Modal.Body>
       </Modal>
-    </Container>
+    </div>
   );
 }
 

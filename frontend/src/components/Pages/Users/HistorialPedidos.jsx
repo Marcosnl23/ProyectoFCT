@@ -1,17 +1,28 @@
 import React, { useState, useEffect } from "react";
-import {
-  Table,
-  Container,
-  Alert,
-  Spinner,
-  Row,
-  Col,
-  Card,
-  ListGroup,
-  Image,
-} from "react-bootstrap";
+import { Link } from "react-router-dom";
+import { PackageOpen } from "lucide-react";
 import NavBar from "../../common/NavBar";
 import Footer from "../../common/Footer";
+import "../../../css/HistorialPedidos.css";
+
+const precioFormatter = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
+
+// La API todavía no devuelve un campo de estado; se interpreta si llega y,
+// si no, el pedido se muestra como pendiente.
+const estadoPedido = (estado) => {
+  const valor = String(estado || "PENDIENTE").toUpperCase();
+
+  if (valor.includes("ENTREG")) {
+    return { texto: "Entregado", clase: "is-delivered" };
+  }
+  if (valor.includes("ENVI")) {
+    return { texto: "Enviado", clase: "is-shipped" };
+  }
+  return { texto: "Pendiente", clase: "is-pending" };
+};
 
 const HistorialPedidos = () => {
   const [pedidos, setPedidos] = useState([]);
@@ -56,86 +67,116 @@ const HistorialPedidos = () => {
   }, []);
 
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <div className="app-shell">
       <NavBar />
-      <Container className="mt-5 pt-5 flex-grow-1">
-        <Row className="mb-4">
-          <Col>
-            <h1 className="text-center">Historial de Pedidos</h1>
-            <p className="text-center text-muted">
-              Aquí puedes ver todos los pedidos que has realizado.
-            </p>
-          </Col>
-        </Row>
 
-        {loading ? (
-          <div className="text-center">
-            <Spinner animation="border" role="status">
-              <span className="visually-hidden">Cargando...</span>
-            </Spinner>
-          </div>
-        ) : error ? (
-          <Alert variant="danger" className="text-center">
-            {error}
-          </Alert>
-        ) : pedidos.length === 0 ? (
-          <Alert variant="info" className="text-center">
-            No tienes pedidos en tu historial.
-          </Alert>
-        ) : (
-          <Row>
-            {pedidos.map((pedido, index) => (
-              <Col md={12} key={pedido.id} className="mb-4">
-                <Card className="shadow-sm">
-                  <Card.Body>
-                    <Card.Title className="mb-3">
-                      Pedido #{index + 1}
-                    </Card.Title>
-                    <Card.Text>
-                      <strong>Fecha:</strong>{" "}
-                      {new Date(pedido.fecha).toLocaleDateString()}
-                    </Card.Text>
-                    <Card.Text>
-                      <strong>Total:</strong> {pedido.total.toFixed(2)}€
-                    </Card.Text>
-                    <Card.Text>
-                      <strong>Productos:</strong>
-                    </Card.Text>
-                    <ListGroup variant="flush">
-                      {pedido.detalles.map((detalle) => (
-                        <ListGroup.Item
-                          key={detalle.id}
-                          className="d-flex align-items-center"
+      <main id="main-content" className="orders-page">
+        <div className="container-site">
+          <header className="orders-head">
+            <div>
+              <h1 className="t-h1">Historial de pedidos</h1>
+              <p className="orders-head__meta">
+                {loading
+                  ? "Cargando pedidos…"
+                  : pedidos.length === 1
+                  ? "1 pedido registrado"
+                  : `${pedidos.length} pedidos registrados`}
+              </p>
+            </div>
+            <Link className="orders-head__back" to="/welcome">
+              Volver a la tienda
+            </Link>
+          </header>
+
+          {loading ? (
+            <div className="page-status">
+              <div className="loader" aria-hidden="true" />
+              <p role="status">Cargando tu historial…</p>
+            </div>
+          ) : error ? (
+            <div className="state-block state-block--error" role="alert">
+              <h2 className="state-block__title">No se pudo cargar el historial</h2>
+              <p className="state-block__text">{error}</p>
+              <Link className="action-btn action-btn--ghost" to="/welcome">
+                Volver al inicio
+              </Link>
+            </div>
+          ) : pedidos.length === 0 ? (
+            <div className="state-block orders-empty">
+              <PackageOpen size={32} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+              <h2 className="state-block__title">Sin pedidos todavía</h2>
+              <p className="state-block__text">
+                Cuando confirmes tu primer pedido, aparecerá aquí con su
+                referencia y su estado.
+              </p>
+              <Link className="action-btn action-btn--primary" to="/welcome">
+                Empezar a comprar
+              </Link>
+            </div>
+          ) : (
+            <div className="orders-list">
+              {pedidos.map((pedido, index) => {
+                const estado = estadoPedido(pedido.estado);
+                const referencia = String(pedido.id ?? index + 1).padStart(4, "0");
+
+                return (
+                  <article className="order" key={pedido.id ?? index}>
+                    <header className="order__head">
+                      <div className="order__ident">
+                        <span className="tag">REF. PED. {referencia}</span>
+                        <time
+                          className="order__date"
+                          dateTime={pedido.fecha || undefined}
                         >
-                          <Image
-                            src={detalle.producto.imagen}
-                            alt={detalle.producto.nombre}
-                            rounded
-                            style={{
-                              width: "60px",
-                              height: "60px",
-                              objectFit: "cover",
-                            }}
-                            className="me-3"
+                          {new Date(pedido.fecha).toLocaleDateString("es-ES")}
+                        </time>
+                      </div>
+
+                      <span className={`order__status ${estado.clase}`}>
+                        {estado.texto}
+                      </span>
+
+                      <p className="order__total">
+                        {precioFormatter.format(pedido.total)}
+                      </p>
+                    </header>
+
+                    <ul className="order__lines">
+                      {pedido.detalles?.map((detalle) => (
+                        <li className="order-line" key={detalle.id}>
+                          <img
+                            className="order-line__img media-outline"
+                            src={detalle.producto?.imagen || "default-image.jpg"}
+                            alt={detalle.producto?.nombre || "Producto"}
                           />
-                          <div>
-                            <strong>{detalle.producto.nombre}</strong>
-                            <p className="mb-0 text-muted">
-                              Talla: {detalle.talla?.talla || "N/A"} |
-                              Cantidad: {detalle.cantidad} | Precio:{" "}
-                              {detalle.precio.toFixed(2)}€
+
+                          <div className="order-line__body">
+                            <p className="order-line__name">
+                              {detalle.producto?.nombre || "Producto"}
+                            </p>
+                            <p className="order-line__meta">
+                              <span>
+                                Talla <strong>{detalle.talla?.talla || "N/A"}</strong>
+                              </span>
+                              <span>Cantidad {detalle.cantidad}</span>
+                              <span>{precioFormatter.format(detalle.precio)} / ud.</span>
                             </p>
                           </div>
-                        </ListGroup.Item>
+
+                          <p className="order-line__subtotal">
+                            {precioFormatter.format(detalle.cantidad * detalle.precio)}
+                          </p>
+                        </li>
                       ))}
-                    </ListGroup>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        )}
-      </Container>
+                    </ul>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </main>
+
       <Footer />
     </div>
   );

@@ -1,7 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Table, Badge, Button, Modal } from 'react-bootstrap';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye } from '@fortawesome/free-solid-svg-icons';
+import { Table, Modal } from 'react-bootstrap';
+import { Eye } from 'lucide-react';
+
+// La API todavía no expone un campo de estado; se usa si llega y, si no,
+// el pedido se muestra como pendiente.
+const estadoPedido = (estado) => {
+  const valor = String(estado || 'PENDIENTE').toUpperCase();
+
+  if (valor.includes('ENTREG')) {
+    return { texto: 'Entregado', clase: 'admin-status--delivered' };
+  }
+  if (valor.includes('ENVI')) {
+    return { texto: 'Enviado', clase: 'admin-status--shipped' };
+  }
+  return { texto: 'Pendiente', clase: 'admin-status--pending' };
+};
 
 function PedidosAdmin() {
   const [pedidos, setPedidos] = useState([]);
@@ -38,42 +51,69 @@ function PedidosAdmin() {
   };
 
   return (
-    <Container fluid>
-      <h2 className="mb-4">Gestión de Pedidos</h2>
-      <Table responsive striped hover>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Usuario</th>
-            <th>Fecha</th>
-            <th>Total</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pedidos.map(pedido => (
-            <tr key={pedido.id}>
-              <td>{pedido.id}</td>
-              <td>{pedido.usuario?.username}</td>
-              <td>{formatDate(pedido.fecha)}</td>
-              <td>{pedido.total.toFixed(2)}€</td>
-              <td>
-                <Button
-                  variant="info"
-                  size="sm"
-                  onClick={() => verDetalles(pedido)}
-                >
-                  <FontAwesomeIcon icon={faEye} /> Ver Detalles
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+    <div className="admin-page">
+      <header className="admin-page__head">
+        <div>
+          <h1 className="admin-page__title">Pedidos</h1>
+          <p className="admin-page__meta">
+            {pedidos.length} pedido{pedidos.length === 1 ? '' : 's'} registrado
+            {pedidos.length === 1 ? '' : 's'}
+          </p>
+        </div>
+      </header>
 
-      <Modal show={showModal} onHide={() => setShowModal(false)} size="lg">
+      <div className="admin-table-wrap">
+        <Table responsive className="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Fecha</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pedidos.map(pedido => {
+              const estado = estadoPedido(pedido.estado);
+
+              return (
+                <tr key={pedido.id}>
+                  <td>{pedido.id}</td>
+                  <td>{pedido.usuario?.username}</td>
+                  <td>{formatDate(pedido.fecha)}</td>
+                  <td>{pedido.total.toFixed(2)}€</td>
+                  <td>
+                    <span className={`admin-status ${estado.clase}`}>
+                      {estado.texto}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost"
+                      onClick={() => verDetalles(pedido)}
+                    >
+                      <Eye
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                      Ver detalles
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </Table>
+      </div>
+
+      <Modal show={showModal} onHide={() => setShowModal(false)} size="lg" className="admin-modal">
         <Modal.Header closeButton>
-          <Modal.Title>Detalles del Pedido #{pedidoSeleccionado?.id}</Modal.Title>
+          <Modal.Title>Detalles del pedido #{pedidoSeleccionado?.id}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {pedidoSeleccionado && (
@@ -82,37 +122,43 @@ function PedidosAdmin() {
               <p><strong>Fecha:</strong> {formatDate(pedidoSeleccionado.fecha)}</p>
               <p><strong>Total:</strong> {pedidoSeleccionado.total.toFixed(2)}€</p>
               
-              <h5 className="mt-4">Productos:</h5>
-              <Table responsive striped>
-                <thead>
-                  <tr>
-                    <th>Producto</th>
-                    <th>Cantidad</th>
-                    <th>Precio Unitario</th>
-                    <th>Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pedidoSeleccionado.detalles?.map((detalle, index) => (
-                    <tr key={index}>
-                      <td>{detalle.producto?.nombre}</td>
-                      <td>{detalle.cantidad}</td>
-                      <td>{detalle.precio}€</td>
-                      <td>{(detalle.cantidad * detalle.precio).toFixed(2)}€</td>
+              <h2 className="admin-modal__subtitle">Productos</h2>
+              <div className="admin-table-wrap">
+                <Table responsive className="admin-table admin-table--compact">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Cantidad</th>
+                      <th>Precio unitario</th>
+                      <th>Subtotal</th>
                     </tr>
-                  ))}
-                </tbody>
-              </Table>
+                  </thead>
+                  <tbody>
+                    {pedidoSeleccionado.detalles?.map((detalle, index) => (
+                      <tr key={index}>
+                        <td>{detalle.producto?.nombre}</td>
+                        <td>{detalle.cantidad}</td>
+                        <td>{detalle.precio}€</td>
+                        <td>{(detalle.cantidad * detalle.precio).toFixed(2)}€</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </div>
             </>
           )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowModal(false)}>
+          <button
+            type="button"
+            className="admin-btn admin-btn--ghost"
+            onClick={() => setShowModal(false)}
+          >
             Cerrar
-          </Button>
+          </button>
         </Modal.Footer>
       </Modal>
-    </Container>
+    </div>
   );
 }
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Table, Button, Modal, Form, Alert } from "react-bootstrap";
+import { Table, Modal, Form } from "react-bootstrap";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import axios from "axios";
 
 const TallasAdmin = () => {
@@ -104,63 +105,86 @@ const TallasAdmin = () => {
   };
 
   return (
-    <div className="container mt-5">
-      <h1 className="mb-4">Gestión de Tallas</h1>
+    <div className="admin-page">
+      <header className="admin-page__head">
+        <div>
+          <h1 className="admin-page__title">Tallas</h1>
+          <p className="admin-page__meta">
+            {tallas.length} talla{tallas.length === 1 ? "" : "s"} disponible
+            {tallas.length === 1 ? "" : "s"}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="admin-btn admin-btn--primary"
+          onClick={() => handleShowModal("add")}
+        >
+          <Plus size={18} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+          Agregar talla
+        </button>
+      </header>
 
-      {error && <Alert variant="danger">{error}</Alert>}
+      {error && <p className="admin-alert" role="alert">{error}</p>}
 
-      <Button
-        variant="primary"
-        className="mb-3"
-        onClick={() => handleShowModal("add")}
-      >
-        Agregar Talla
-      </Button>
-
-      <Table striped bordered hover>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tallas.map((talla) => (
-            <tr key={talla.id}>
-              <td>{talla.id}</td>
-              <td>{talla.talla}</td>
-              <td>
-                <Button
-                  variant="warning"
-                  size="sm"
-                  className="me-2"
-                  onClick={() => handleShowModal("edit", talla)}
-                >
-                  Editar
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => handleDelete(talla.id)}
-                >
-                  Eliminar
-                </Button>
-              </td>
+      <div className="admin-table-wrap">
+        <Table responsive className="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Acciones</th>
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {tallas.map((talla) => (
+              <tr key={talla.id}>
+                <td>{talla.id}</td>
+                <td>{talla.talla}</td>
+                <td>
+                  <div className="admin-row-actions">
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost admin-btn--icon"
+                      aria-label={`Editar la talla ${talla.talla}`}
+                      onClick={() => handleShowModal("edit", talla)}
+                    >
+                      <Pencil
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--danger admin-btn--icon"
+                      aria-label={`Eliminar la talla ${talla.talla}`}
+                      onClick={() => handleDelete(talla.id)}
+                    >
+                      <Trash2
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
 
       {/* Modal para agregar/editar talla */}
-      <Modal show={showModal} onHide={handleCloseModal}>
+      <Modal show={showModal} onHide={handleCloseModal} className="admin-modal">
         <Modal.Header closeButton>
           <Modal.Title>
-            {modalType === "add" ? "Agregar Talla" : "Editar Talla"}
+            {modalType === "add" ? "Agregar talla" : "Editar talla"}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <Form onSubmit={handleSubmit}>
+          <Form onSubmit={handleSubmit} className="admin-form">
             <Form.Group controlId="formNombre">
               <Form.Label>Nombre</Form.Label>
               <Form.Control
@@ -171,9 +195,9 @@ const TallasAdmin = () => {
                 required
               />
             </Form.Group>
-            <Button variant="primary" type="submit" className="mt-3">
+            <button type="submit" className="admin-btn admin-btn--primary admin-form__submit">
               Guardar
-            </Button>
+            </button>
           </Form>
         </Modal.Body>
       </Modal>

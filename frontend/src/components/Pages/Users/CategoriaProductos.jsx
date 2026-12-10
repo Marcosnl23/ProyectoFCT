@@ -1,27 +1,33 @@
-import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import React, { useCallback, useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import { Container, Row, Col, Card, Alert, Button } from "react-bootstrap";
-import Navbar from "../../common/NavBar"; // Importar el componente NavBar
-import Footer from "../../common/Footer"; // Importar el componente Footer
-import useFavoritosStore from "../../store/useFavoritosStore"; // Importar el store de favoritos
-import useCarritoStore from "../../store/useCarritoStore"; // Importar el store del carrito
-import { toast } from "react-toastify"; // Importar toast para notificaciones
+import { Heart } from "lucide-react";
+import Navbar from "../../common/NavBar"; // Componente NavBar
+import Footer from "../../common/Footer"; // Componente Footer
+import useFavoritosStore from "../../store/useFavoritosStore"; // Store de favoritos
+import useCarritoStore from "../../store/useCarritoStore"; // Store del carrito
+import { toast } from "react-toastify"; // Notificaciones
+import "../../../css/ProductoStyles.css";
+
+const precioFormatter = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
 function CategoriaProductos() {
-  const { categoriaId } = useParams(); // Obtener el ID de la categoría de la URL
-  const { favoritos, toggleFavorito } = useFavoritosStore(); // Obtener los IDs de favoritos y la función para alternar favoritos
-  const { addToCarrito } = useCarritoStore(); // Obtener la función para añadir productos al carrito
+  const { categoriaId } = useParams(); // ID de la categoría desde la URL
+  const { favoritos, toggleFavorito } = useFavoritosStore();
+  const { addToCarrito } = useCarritoStore();
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [nombreCategoria, setNombreCategoria] = useState(""); // Para almacenar el nombre de la categoría
-  const navigate = useNavigate(); // Para redirigir al usuario si es necesario
+  const [nombreCategoria, setNombreCategoria] = useState("");
+  const navigate = useNavigate();
   const [tallasPorProducto, setTallasPorProducto] = useState({});
-  const [tallasSeleccionadas, setTallasSeleccionadas] = useState({}); // Estado para las tallas seleccionadas por producto
+  const [tallasSeleccionadas, setTallasSeleccionadas] = useState({});
 
   // Obtener las tallas del producto
-  const obtenerTallas = async (productoId) => {
+  const obtenerTallas = useCallback(async (productoId) => {
     try {
       const token = localStorage.getItem("token");
       if (!token) {
@@ -48,7 +54,7 @@ function CategoriaProductos() {
         err
       );
     }
-  };
+  }, []);
 
   useEffect(() => {
     const fetchProductos = async () => {
@@ -60,7 +66,6 @@ function CategoriaProductos() {
           return;
         }
 
-        // Hacer la solicitud con el token en el encabezado
         const response = await axios.get(
           `http://localhost:8080/api/productos/categoria/${categoriaId}`,
           {
@@ -110,34 +115,35 @@ function CategoriaProductos() {
     };
 
     fetchProductos();
-  }, [categoriaId, navigate]);
+  }, [categoriaId, navigate, obtenerTallas]);
 
   if (loading) {
     return (
-      <div className="d-flex flex-column min-vh-100">
+      <div className="app-shell">
         <Navbar />
-        <Container className="mt-5 pt-5 text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </Container>
-        <div className="mt-auto">
-          <Footer />
-        </div>
+        <main id="main-content" className="page-status">
+          <div className="loader" aria-hidden="true" />
+          <p role="status">Cargando productos…</p>
+        </main>
+        <Footer />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="d-flex flex-column min-vh-100">
+      <div className="app-shell">
         <Navbar />
-        <Container className="mt-5 pt-5">
-          <Alert variant="danger">{error}</Alert>
-        </Container>
-        <div className="mt-auto">
-          <Footer />
-        </div>
+        <main id="main-content" className="page-status">
+          <div className="state-block state-block--error" role="alert">
+            <h1 className="state-block__title">No se pudo cargar la categoría</h1>
+            <p className="state-block__text">{error}</p>
+            <Link className="action-btn action-btn--ghost" to="/welcome">
+              Volver al inicio
+            </Link>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -145,7 +151,7 @@ function CategoriaProductos() {
   const handleTallaSeleccionada = (productoId, talla) => {
     setTallasSeleccionadas((prevState) => ({
       ...prevState,
-      [productoId]: prevState[productoId] === talla.id ? null : talla.id, // Deseleccionar si ya está seleccionada
+      [productoId]: prevState[productoId] === talla.id ? null : talla.id, // Deseleccionar si ya está
     }));
   };
 
@@ -159,101 +165,135 @@ function CategoriaProductos() {
     }
 
     addToCarrito(producto, tallaSeleccionadaId);
-    toast.success("Producto añadido al carrito 🎉");
+    toast.success("Producto añadido al carrito.");
   };
 
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <div className="app-shell">
       <Navbar />
-      <Container className="mt-5 pt-5 flex-grow-1">
-        <h2 className="mb-4">
-          {nombreCategoria || "Productos de la Categoría"}
-        </h2>
+      <main id="main-content" className="category-page">
+        <div className="container-site">
+          <header className="category-head">
+            <div>
+              <h1 className="t-h1">
+                {nombreCategoria || "Productos de la categoría"}
+              </h1>
+              <p className="category-head__count">
+                {productos.length} producto{productos.length === 1 ? "" : "s"}
+              </p>
+            </div>
+            <Link className="category-head__back" to="/welcome">
+              Volver al inicio
+            </Link>
+          </header>
 
-        {productos.length === 0 ? (
-          <Alert variant="info">
-            No hay productos disponibles en esta categoría.
-          </Alert>
-        ) : (
-          <Row xs={1} md={2} lg={3} className="g-4">
-            {productos.map((producto) => (
-              <Col key={producto.id}>
-                <Card className="h-100 shadow-sm">
-                  <div style={{ height: "300px", overflow: "hidden" }}>
-                    <Card.Img
-                      variant="top"
-                      src={producto.imagen || "default-image.jpg"}
-                      alt={producto.nombre}
-                      style={{
-                        objectFit: "cover",
-                        width: "100%",
-                        height: "100%",
-                      }}
-                    />
-                  </div>
-                  <Card.Body>
-                    <Card.Title>{producto.nombre}</Card.Title>
-                    <Card.Text>{producto.descripcion}</Card.Text>
-                    {producto.precio && (
-                      <div className="d-flex justify-content-between align-items-center mt-3">
-                        <span className="fw-bold">
-                          {producto.precio.toFixed(2)}€
-                        </span>
-                        <button
-                          className="btn btn-sm btn-outline-primary"
-                          onClick={() => handleAñadirAlCarrito(producto)}
+          {productos.length === 0 ? (
+            <div className="state-block">
+              <p className="state-block__title">Sin productos</p>
+              <p className="state-block__text">
+                No hay productos disponibles en esta categoría.
+              </p>
+              <Link className="action-btn action-btn--ghost" to="/welcome">
+                Ver todas las categorías
+              </Link>
+            </div>
+          ) : (
+            <div className="product-grid">
+              {productos.map((producto) => {
+                const esFavorito = favoritos.includes(producto.id);
+                const tallas = tallasPorProducto[producto.id] || [];
+                const tallaSeleccionada = tallasSeleccionadas[producto.id];
+
+                return (
+                  <article key={producto.id} className="product-card">
+                    <div className="product-card__media">
+                      <img
+                        className="product-card__img media-outline"
+                        src={producto.imagen || "default-image.jpg"}
+                        alt={producto.nombre}
+                        loading="lazy"
+                      />
+                      <span className="tag product-card__ref">
+                        REF. {String(producto.id).padStart(3, "0")}
+                      </span>
+                      <button
+                        type="button"
+                        className="product-card__fav"
+                        aria-label={
+                          esFavorito
+                            ? `Quitar ${producto.nombre} de favoritos`
+                            : `Añadir ${producto.nombre} a favoritos`
+                        }
+                        aria-pressed={esFavorito}
+                        onClick={() => toggleFavorito(producto.id)}
+                      >
+                        <Heart
+                          size={18}
+                          strokeWidth={1.75}
+                          absoluteStrokeWidth
+                          fill={esFavorito ? "currentColor" : "none"}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
+
+                    <div className="product-card__body">
+                      <h2 className="product-card__name">{producto.nombre}</h2>
+
+                      {producto.precio != null &&
+                        Number.isFinite(Number(producto.precio)) && (
+                        <p className="product-card__price">
+                          {precioFormatter.format(Number(producto.precio))}
+                        </p>
+                      )}
+
+                      {tallas.length > 0 && (
+                        <div
+                          className="product-card__sizes"
+                          role="group"
+                          aria-label={`Tallas de ${producto.nombre}`}
                         >
-                          Añadir al carrito
-                        </button>
-                      </div>
-                    )}
-                    {/* Mostrar las tallas */}
-                    {tallasPorProducto[producto.id] && (
-                      <div className="mt-3">
-                        <strong>Tallas disponibles:</strong>
-                        <div className="d-flex flex-wrap mt-2">
-                          {tallasPorProducto[producto.id].map((talla) => (
-                            <button
-                              key={talla.id}
-                              className={`btn btn-sm me-2 mb-2 ${
-                                tallasSeleccionadas[producto.id] === talla.id
-                                  ? "btn-primary"
-                                  : "btn-outline-primary"
-                              }`}
-                              onClick={() =>
-                                handleTallaSeleccionada(producto.id, talla)
-                              }
-                            >
-                              {talla.talla}
-                            </button>
-                          ))}
+                          <span className="product-card__sizes-label t-tag">
+                            Tallas
+                          </span>
+                          <div className="size-strip">
+                            {tallas.map((talla) => (
+                              <button
+                                key={talla.id}
+                                type="button"
+                                className={`size-chip ${
+                                  tallaSeleccionada === talla.id
+                                    ? "is-selected"
+                                    : ""
+                                }`}
+                                aria-pressed={tallaSeleccionada === talla.id}
+                                onClick={() =>
+                                  handleTallaSeleccionada(producto.id, talla)
+                                }
+                              >
+                                {talla.talla}
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
-                    {/* Botón para añadir/eliminar de favoritos */}
-                    <Button
-                      variant={
-                        favoritos.includes(producto.id)
-                          ? "danger"
-                          : "outline-danger"
-                      }
-                      className="mt-3"
-                      onClick={() => toggleFavorito(producto.id)}
-                    >
-                      {favoritos.includes(producto.id)
-                        ? "Eliminar de Favoritos"
-                        : "Añadir a Favoritos"}
-                    </Button>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        )}
-      </Container>
-      <div className="mt-5">
-        <Footer />
-      </div>
+                      )}
+
+                      <button
+                        type="button"
+                        className="action-btn action-btn--primary product-card__add"
+                        onClick={() => handleAñadirAlCarrito(producto)}
+                      >
+                        Añadir a la cesta
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }

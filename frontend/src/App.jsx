@@ -18,11 +18,11 @@ import HistorialPedidos from "./components/Pages/Users/HistorialPedidos";
 
 // Importaciones de componentes administrativos
 import AdminLayout from "../src/components/admin/AdminLayout";
-import ProductosAdmin from "../src/components/pages/admin/ProductosAdmin";
-import UsuariosAdmin from "../src/components/pages/admin/UsuariosAdmin";
-import PedidosAdmin from "../src/components/pages/admin/PedidosAdmin";
-import CategoriasAdmin from "../src/components/pages/admin/CategoriasAdmin";
-import TallasAdmin from "../src/components/pages/admin/TallasAdmin";
+import ProductosAdmin from "../src/components/Pages/admin/ProductosAdmin";
+import UsuariosAdmin from "../src/components/Pages/admin/UsuariosAdmin";
+import PedidosAdmin from "../src/components/Pages/admin/PedidosAdmin";
+import CategoriasAdmin from "../src/components/Pages/admin/CategoriasAdmin";
+import TallasAdmin from "../src/components/Pages/admin/TallasAdmin";
 
 // Importaciones para notificaciones
 import { ToastContainer } from "react-toastify";
@@ -32,7 +32,11 @@ function App() {
   return (
     <>
       {/* Configuración del sistema de notificaciones */}
-      <ToastContainer position="top-center" autoClose={2000} />
+      <ToastContainer
+        position="top-center"
+        autoClose={2000}
+        className="toast-site"
+      />
 
       <Router>
         <Routes>

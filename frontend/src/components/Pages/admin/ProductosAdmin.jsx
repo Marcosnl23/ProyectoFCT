@@ -1,21 +1,6 @@
 import { useState, useEffect } from "react";
-import {
-  Container,
-  Row,
-  Col,
-  Card,
-  Button,
-  Table,
-  Form,
-  Modal,
-} from "react-bootstrap";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faPlus,
-  faEdit,
-  faTrash,
-  faImage,
-} from "@fortawesome/free-solid-svg-icons";
+import { Row, Col, Table, Form, Modal } from "react-bootstrap";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 function ProductosAdmin() {
   const [productos, setProductos] = useState([]);
@@ -34,6 +19,9 @@ function ProductosAdmin() {
 
   useEffect(() => {
     cargarDatos();
+    // Carga inicial: los cargadores se recrean en cada render y no deben
+    // volver a disparar el efecto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const cargarDatos = async () => {
@@ -179,86 +167,108 @@ function ProductosAdmin() {
   };
 
   return (
-    <Container fluid>
-      <Row className="mb-4">
-        <Col>
-          <h2>Gestión de Productos</h2>
-        </Col>
-        <Col xs="auto">
-          <Button variant="primary" onClick={() => handleShowModal()}>
-            <FontAwesomeIcon icon={faPlus} className="me-2" />
-            Nuevo Producto
-          </Button>
-        </Col>
-      </Row>
+    <div className="admin-page">
+      <header className="admin-page__head">
+        <div>
+          <h1 className="admin-page__title">Productos</h1>
+          <p className="admin-page__meta">
+            {productos.length} producto{productos.length === 1 ? "" : "s"} en
+            catálogo
+          </p>
+        </div>
+        <button
+          type="button"
+          className="admin-btn admin-btn--primary"
+          onClick={() => handleShowModal()}
+        >
+          <Plus size={18} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+          Nuevo producto
+        </button>
+      </header>
 
-      <Card>
-        <Card.Body>
-          <Table responsive striped hover>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Imagen</th>
-                <th>Nombre</th>
-                <th>Precio</th>
-                <th>Categoría</th>
-                <th>Stock por Talla</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {productos.map((producto) => (
-                <tr key={producto.id}>
-                  <td>{producto.id}</td>
-                  <td>
-                    <img
-                      src={producto.imagen}
-                      alt={producto.nombre}
-                      style={{ height: "50px", objectFit: "contain" }}
-                    />
-                  </td>
-                  <td>{producto.nombre}</td>
-                  <td>{producto.precio.toFixed(2)}€</td>
-                  <td>{producto.categoria?.nombre}</td>
-                  <td>
-                    {producto.tallas?.map((t) => (
-                      <div key={t.id}>
-                        {t.talla?.talla || "N/A"}: {t.stock}
-                      </div>
-                    ))}
-                  </td>
-                  <td>
-                    <Button
-                      variant="warning"
-                      size="sm"
-                      className="me-2"
+      <div className="admin-table-wrap">
+        <Table responsive className="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Imagen</th>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Categoría</th>
+              <th>Stock por talla</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {productos.map((producto) => (
+              <tr key={producto.id}>
+                <td>{producto.id}</td>
+                <td>
+                  <img
+                    src={producto.imagen}
+                    alt={producto.nombre}
+                    className="admin-thumb media-outline"
+                  />
+                </td>
+                <td>{producto.nombre}</td>
+                <td>{producto.precio.toFixed(2)}€</td>
+                <td>{producto.categoria?.nombre}</td>
+                <td>
+                  {producto.tallas?.map((t) => (
+                    <div key={t.id}>
+                      {t.talla?.talla || "N/A"}: {t.stock}
+                    </div>
+                  ))}
+                </td>
+                <td>
+                  <div className="admin-row-actions">
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost admin-btn--icon"
+                      aria-label={`Editar ${producto.nombre}`}
                       onClick={() => handleShowModal(producto)}
                     >
-                      <FontAwesomeIcon icon={faEdit} />
-                    </Button>
-                    <Button
-                      variant="danger"
-                      size="sm"
+                      <Pencil
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--danger admin-btn--icon"
+                      aria-label={`Eliminar ${producto.nombre}`}
                       onClick={() => eliminarProducto(producto.id)}
                     >
-                      <FontAwesomeIcon icon={faTrash} />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </Card.Body>
-      </Card>
+                      <Trash2
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
 
-      <Modal show={showModal} onHide={() => setShowModal(false)} size="lg">
+      <Modal
+        show={showModal}
+        onHide={() => setShowModal(false)}
+        size="lg"
+        className="admin-modal"
+      >
         <Modal.Header closeButton>
           <Modal.Title>
-            {productoActual ? "Editar Producto" : "Nuevo Producto"}
+            {productoActual ? "Editar producto" : "Nuevo producto"}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <Form onSubmit={handleSubmit}>
+          <Form onSubmit={handleSubmit} className="admin-form">
             <Row>
               <Col md={6}>
                 <Form.Group className="mb-3">
@@ -305,8 +315,8 @@ function ProductosAdmin() {
                 </Form.Group>
 
                 <Form.Group className="mb-3">
-                  <Form.Label>Stock por Talla</Form.Label>
-                  <Table size="sm">
+                  <Form.Label>Stock por talla</Form.Label>
+                  <Table size="sm" className="admin-table admin-table--compact">
                     <thead>
                       <tr>
                         <th>Talla</th>
@@ -353,16 +363,8 @@ function ProductosAdmin() {
                 </Form.Group>
 
                 {formData.imagen && (
-                  <div className="text-center mb-3">
-                    <img
-                      src={formData.imagen}
-                      alt="Vista previa"
-                      style={{
-                        maxHeight: "200px",
-                        maxWidth: "100%",
-                        objectFit: "contain",
-                      }}
-                    />
+                  <div className="admin-preview">
+                    <img src={formData.imagen} alt="Vista previa" />
                   </div>
                 )}
 
@@ -381,13 +383,13 @@ function ProductosAdmin() {
               </Col>
             </Row>
 
-            <Button type="submit" variant="primary">
+            <button type="submit" className="admin-btn admin-btn--primary">
               {productoActual ? "Actualizar" : "Crear"}
-            </Button>
+            </button>
           </Form>
         </Modal.Body>
       </Modal>
-    </Container>
+    </div>
   );
 }
 

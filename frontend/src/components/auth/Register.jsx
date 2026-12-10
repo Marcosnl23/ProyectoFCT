@@ -1,8 +1,19 @@
 import React, { useState } from "react";
-import { Form, Button, Container, Card } from "react-bootstrap";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap-icons/font/bootstrap-icons.css";
+import { Form } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import axios from "axios";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  User,
+  UserPlus,
+} from "lucide-react";
+import image3 from "../../assets/image3.jpg";
+import "../../css/Auth.css";
 
 function Register() {
   const [username, setUsername] = useState("");
@@ -12,6 +23,7 @@ function Register() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -43,183 +55,197 @@ function Register() {
   };
 
   return (
-    <div
-      className="d-flex justify-content-center align-items-center min-vh-100"
-      style={{
-        background: "linear-gradient(135deg, #6c8eb0, #3a5a7d)",
-        padding: "20px 0",
-      }}
-    >
-      <div
-        className="bg-white rounded-4 overflow-hidden shadow-lg"
-        style={{ width: "500px" }}
-      >
-        <div
-          className="text-center text-white p-4"
-          style={{
-            background: "linear-gradient(to right, #5b7d9c, #3a5a7d)",
-          }}
-        >
-          <h2 className="mb-0">Crear Cuenta</h2>
-        </div>
+    <div className="auth-page">
+      {/* Imagen de marca: decorativa, solo en escritorio */}
+      <div className="auth-visual" aria-hidden="true">
+        <img className="auth-visual__img" src={image3} alt="" />
+        <span className="auth-visual__tag tag">MARCOS STREETWEAR · REF. 002</span>
+      </div>
 
-        {error && (
-          <div className="alert alert-danger mx-4 mt-3 text-center rounded-3">
-            {error}
-          </div>
-        )}
-        {success && (
-          <div className="alert alert-success mx-4 mt-3 text-center rounded-3">
-            {success}
-          </div>
-        )}
+      <main id="main-content" className="auth-panel">
+        <div className="auth-card">
+          <Link className="auth-brand" to="/">
+            Marcos <span>Streetwear</span>
+          </Link>
 
-        <Form onSubmit={handleSubmit} className="p-4">
-          <div className="row">
-            <div className="col-md-6">
-              <Form.Group className="mb-3">
-                <div className="position-relative">
-                  <i
-                    className="bi bi-person position-absolute"
-                    style={{ left: "15px", top: "12px", color: "#5b7d9c" }}
-                  ></i>
+          <h1 className="t-h1 auth-title">Crear cuenta</h1>
+          <p className="auth-lead">
+            Guarda tus favoritos y consulta tus pedidos desde cualquier
+            dispositivo.
+          </p>
+
+          {error && (
+            <p className="auth-alert auth-alert--error" role="alert">
+              <AlertCircle
+                size={18}
+                strokeWidth={1.75}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>{error}</span>
+            </p>
+          )}
+
+          {success && (
+            <p className="auth-alert auth-alert--success" role="status">
+              <CheckCircle2
+                size={18}
+                strokeWidth={1.75}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>{success}</span>
+            </p>
+          )}
+
+          <Form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-row">
+              <Form.Group className="auth-field" controlId="register-nombre">
+                <Form.Label className="auth-label">Nombre</Form.Label>
+                <div className="auth-control">
+                  <User
+                    className="auth-control__icon"
+                    size={18}
+                    strokeWidth={1.75}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
                   <Form.Control
+                    className="auth-input"
                     type="text"
                     placeholder="Nombre"
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
+                    autoComplete="given-name"
                     required
-                    className="ps-5"
-                    style={{
-                      borderRadius: "20px",
-                      border: "1px solid #5b7d9c",
-                      height: "45px",
-                    }}
                   />
                 </div>
               </Form.Group>
-            </div>
-            <div className="col-md-6">
-              <Form.Group className="mb-3">
-                <div className="position-relative">
-                  <i
-                    className="bi bi-person-plus position-absolute"
-                    style={{ left: "15px", top: "12px", color: "#5b7d9c" }}
-                  ></i>
+
+              <Form.Group className="auth-field" controlId="register-apellidos">
+                <Form.Label className="auth-label">Apellidos</Form.Label>
+                <div className="auth-control">
+                  <UserPlus
+                    className="auth-control__icon"
+                    size={18}
+                    strokeWidth={1.75}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
                   <Form.Control
+                    className="auth-input"
                     type="text"
                     placeholder="Apellidos"
                     value={apellidos}
                     onChange={(e) => setApellidos(e.target.value)}
+                    autoComplete="family-name"
                     required
-                    className="ps-5"
-                    style={{
-                      borderRadius: "20px",
-                      border: "1px solid #5b7d9c",
-                      height: "45px",
-                    }}
                   />
                 </div>
               </Form.Group>
             </div>
-          </div>
 
-          <Form.Group className="mb-3">
-            <div className="position-relative">
-              <i
-                className="bi bi-envelope position-absolute"
-                style={{ left: "15px", top: "12px", color: "#5b7d9c" }}
-              ></i>
-              <Form.Control
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="ps-5"
-                style={{
-                  borderRadius: "20px",
-                  border: "1px solid #5b7d9c",
-                  height: "45px",
-                }}
-              />
-            </div>
-          </Form.Group>
+            <Form.Group className="auth-field" controlId="register-email">
+              <Form.Label className="auth-label">Email</Form.Label>
+              <div className="auth-control">
+                <Mail
+                  className="auth-control__icon"
+                  size={18}
+                  strokeWidth={1.75}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+                <Form.Control
+                  className="auth-input"
+                  type="email"
+                  placeholder="tu@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+            </Form.Group>
 
-          <Form.Group className="mb-3">
-            <div className="position-relative">
-              <i
-                className="bi bi-person-circle position-absolute"
-                style={{ left: "15px", top: "12px", color: "#5b7d9c" }}
-              ></i>
-              <Form.Control
-                type="text"
-                placeholder="Usuario"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                className="ps-5"
-                style={{
-                  borderRadius: "20px",
-                  border: "1px solid #5b7d9c",
-                  height: "45px",
-                }}
-              />
-            </div>
-          </Form.Group>
+            <Form.Group className="auth-field" controlId="register-username">
+              <Form.Label className="auth-label">Usuario</Form.Label>
+              <div className="auth-control">
+                <User
+                  className="auth-control__icon"
+                  size={18}
+                  strokeWidth={1.75}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+                <Form.Control
+                  className="auth-input"
+                  type="text"
+                  placeholder="Tu usuario"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
+                  required
+                />
+              </div>
+            </Form.Group>
 
-          <Form.Group className="mb-4">
-            <div className="position-relative">
-              <i
-                className="bi bi-lock position-absolute"
-                style={{ left: "15px", top: "12px", color: "#5b7d9c" }}
-              ></i>
-              <Form.Control
-                type="password"
-                placeholder="Contraseña"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="ps-5"
-                style={{
-                  borderRadius: "20px",
-                  border: "1px solid #5b7d9c",
-                  height: "45px",
-                }}
-              />
-            </div>
-          </Form.Group>
+            <Form.Group className="auth-field" controlId="register-password">
+              <Form.Label className="auth-label">Contraseña</Form.Label>
+              <div className="auth-control">
+                <Lock
+                  className="auth-control__icon"
+                  size={18}
+                  strokeWidth={1.75}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+                <Form.Control
+                  className="auth-input auth-input--password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Tu contraseña"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={
+                    showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                  }
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? (
+                    <EyeOff
+                      size={18}
+                      strokeWidth={1.75}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Eye
+                      size={18}
+                      strokeWidth={1.75}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              </div>
+            </Form.Group>
 
-          <Button
-            type="submit"
-            className="w-100 mb-3 py-2"
-            style={{
-              background: "linear-gradient(to right, #5b7d9c, #3a5a7d)",
-              border: "none",
-              borderRadius: "20px",
-              fontSize: "16px",
-              fontWeight: "500",
-              height: "45px",
-            }}
-          >
-            Registrarse
-          </Button>
+            <button type="submit" className="action-btn action-btn--primary auth-submit">
+              Registrarse
+            </button>
 
-          <div className="text-center">
-            <a
-              href="/"
-              className="text-decoration-none fw-bold"
-              style={{
-                color: "#3a5a7d",
-                textDecoration: "none",
-                fontWeight: "bold",
-              }}
-            >
-              ¿Ya tienes cuenta? Inicia sesión aquí
-            </a>
-          </div>
-        </Form>
-      </div>
+            <p className="auth-alt">
+              ¿Ya tienes cuenta? <Link to="/">Inicia sesión aquí</Link>
+            </p>
+          </Form>
+        </div>
+      </main>
     </div>
   );
 }

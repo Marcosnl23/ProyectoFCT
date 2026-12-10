@@ -1,15 +1,23 @@
 // Importaciones de React y componentes de React Bootstrap
 import React, { useState } from "react";
-import { Container, Row, Col, Button, Card, Badge, Alert, Modal } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import { Modal } from "react-bootstrap";
+import { ArrowLeft, CreditCard, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 // Importaciones de componentes comunes
 import NavBar from "../../common/NavBar";
 import Footer from "../../common/Footer";
 // Importación del store de carrito
 import useCarritoStore from "../../store/useCarritoStore";
+import "../../../css/Carrito.css";
+
+const precioFormatter = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
 function Carrito() {
   // Extraer funciones y estado del store del carrito
-  const { 
+  const {
     carrito,           // Array de productos en el carrito
     removeFromCarrito, // Función para eliminar producto
     clearCarrito,      // Función para vaciar carrito
@@ -28,14 +36,19 @@ function Carrito() {
   // Por ahora el total es igual al subtotal (sin impuestos/envío)
   const total = subtotal;
 
+  // Número total de unidades, para el encabezado y el resumen
+  const totalUnidades = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+
   // Función para actualizar la cantidad de un producto
-  const actualizarCantidad = (id, nuevaCantidad) => {
-    // Evitar cantidades negativas
+  const actualizarCantidad = (id, tallaId, nuevaCantidad) => {
+    // Evitar cantidades negativas o cero
     if (nuevaCantidad < 1) return;
 
     // Actualizar cantidad del producto específico
-    const carritoActualizado = carrito.map(item =>
-      item.id === id ? { ...item, cantidad: nuevaCantidad } : item
+    const carritoActualizado = carrito.map((item) =>
+      item.id === id && item.tallaId === tallaId
+        ? { ...item, cantidad: nuevaCantidad }
+        : item
     );
 
     // Actualizar el estado en el store
@@ -51,203 +64,225 @@ function Carrito() {
   };
 
   return (
-    // Contenedor principal con flex para footer sticky
-    <div className="d-flex flex-column min-vh-100">
+    <div className="app-shell">
       {/* Barra de navegación */}
       <NavBar />
 
-      {/* Contenedor principal */}
-      <Container className="mt-5 pt-5 flex-grow-1">
-        {/* Encabezado del carrito */}
-        <Row className="mb-4">
-          <Col>
-            <h2 className="border-bottom pb-3 d-flex align-items-center">
-              <i className="bi bi-cart3 me-2"></i>
-              Carrito de Compras
-              {/* Badge que muestra la cantidad total de productos */}
-              {carrito.length > 0 && (
-                <Badge bg="primary" className="ms-2 rounded-pill">
-                  {carrito.reduce((acc, item) => acc + item.cantidad, 0)}
-                </Badge>
-              )}
-            </h2>
-          </Col>
-        </Row>
+      {/* Contenido principal */}
+      <main id="main-content" className="cart-page">
+        <div className="container-site">
+          <header className="cart-head">
+            <div>
+              <h1 className="t-h1">Carrito</h1>
+              <p className="cart-head__meta">
+                {totalUnidades === 1
+                  ? "1 artículo"
+                  : `${totalUnidades} artículos`}
+              </p>
+            </div>
+            <Link className="cart-head__back" to="/welcome">
+              Volver a la tienda
+            </Link>
+          </header>
 
-        {/* Renderizado condicional basado en si hay productos */}
-        {carrito.length === 0 ? (
-          // Mensaje cuando el carrito está vacío
-          <Alert variant="info" className="text-center p-5">
-            <i className="bi bi-cart-x fs-1 mb-3 d-block"></i>
-            <h4>Tu carrito está vacío</h4>
-            <p className="mb-4">No tienes productos en el carrito.</p>
-            <Button variant="primary">Seguir comprando</Button>
-          </Alert>
-        ) : (
-          // Vista del carrito con productos
-          <Row>
-            {/* Columna izquierda: Lista de productos */}
-            <Col lg={8}>
-              <Card className="mb-4 shadow-sm">
-                <Card.Header className="bg-white">
-                  <h5 className="mb-0">Productos</h5>
-                </Card.Header>
-                <Card.Body className="p-0">
-                  {/* Mapear cada producto en el carrito */}
-                  {carrito.map((producto) => (
-                    <div
-                      key={producto.id}
-                      className="p-3 border-bottom d-flex align-items-center"
-                    >
-                      {/* Imagen del producto */}
-                      <div className="flex-shrink-0 me-3">
-                        <div
-                          className="bg-light rounded"
-                          style={{ width: "80px", height: "80px" }}
-                        >
-                          <img
-                            src={producto.imagen || "/placeholder.jpg"}
-                            alt={producto.nombre}
-                            className="w-100 h-100 object-fit-cover"
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.style.display = "none";
-                            }}
-                          />
-                        </div>
+          {carrito.length === 0 ? (
+            // Estado vacío con acción real hacia la tienda
+            <div className="state-block cart-empty">
+              <ShoppingBag size={32} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+              <h2 className="state-block__title">Tu carrito está vacío</h2>
+              <p className="state-block__text">
+                Todavía no has añadido ninguna prenda. Explora las categorías y
+                empieza por la que más te encaje.
+              </p>
+              <Link className="action-btn action-btn--primary" to="/welcome">
+                Seguir comprando
+              </Link>
+            </div>
+          ) : (
+            <div className="cart-layout">
+              {/* Columna izquierda: albaranes del carrito */}
+              <section className="cart-lines" aria-label="Productos del carrito">
+                <div className="cart-lines__head">
+                  <span>Prenda</span>
+                  <span>Importe</span>
+                </div>
+
+                {carrito.map((producto) => {
+                  const clave = `${producto.id}-${producto.tallaId ?? "sin-talla"}`;
+
+                  return (
+                    <article className="cart-line" key={clave}>
+                      <div className="cart-line__media">
+                        <img
+                          src={producto.imagen || "default-image.jpg"}
+                          alt={producto.nombre}
+                          className="cart-line__img media-outline"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.style.display = "none";
+                          }}
+                        />
                       </div>
 
-                      {/* Detalles del producto */}
-                      <div className="flex-grow-1">
-                        <h6 className="mb-1">{producto.nombre}</h6>
-                        <p className="text-muted small mb-1">
-                          REF: {producto.id.toString().padStart(6, "0")}
-                        </p>
-                        {/* Mostrar talla si existe */}
-                        {producto.talla && (
-                          <p className="text-muted small mb-1">
-                            Talla: <strong>{producto.talla}</strong>
-                          </p>
-                        )}
-                        {/* Controles de precio y cantidad */}
-                        <div className="d-flex align-items-center">
-                          <div className="me-3">
-                            <span className="fw-bold">
-                              {producto.precio.toFixed(2)}€
+                      <div className="cart-line__body">
+                        <h2 className="cart-line__name">{producto.nombre}</h2>
+
+                        <p className="cart-line__meta">
+                          <span className="tag">
+                            REF. {String(producto.id).padStart(3, "0")}
+                          </span>
+                          {producto.talla && (
+                            <span>
+                              Talla <strong>{producto.talla}</strong>
                             </span>
-                          </div>
+                          )}
+                          <span>{precioFormatter.format(producto.precio)} / ud.</span>
+                        </p>
 
-                          {/* Control de cantidad */}
-                          <div className="d-flex align-items-center border rounded">
-                            <Button
-                              variant="light"
-                              size="sm"
-                              className="border-0"
+                        <div className="cart-line__row">
+                          <div
+                            className="qty"
+                            role="group"
+                            aria-label={`Cantidad de ${producto.nombre}`}
+                          >
+                            <button
+                              type="button"
+                              className="qty__btn"
+                              aria-label={`Quitar una unidad de ${producto.nombre}`}
                               onClick={() =>
-                                actualizarCantidad(producto.id, producto.cantidad - 1)
+                                actualizarCantidad(
+                                  producto.id,
+                                  producto.tallaId,
+                                  producto.cantidad - 1
+                                )
+                              }
+                              disabled={producto.cantidad <= 1}
+                            >
+                              <Minus size={16} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+                            </button>
+                            <span className="qty__value" aria-live="polite">
+                              {producto.cantidad}
+                            </span>
+                            <button
+                              type="button"
+                              className="qty__btn"
+                              aria-label={`Añadir una unidad de ${producto.nombre}`}
+                              onClick={() =>
+                                actualizarCantidad(
+                                  producto.id,
+                                  producto.tallaId,
+                                  producto.cantidad + 1
+                                )
                               }
                             >
-                              <i className="bi bi-dash"></i>
-                            </Button>
-                            <span className="px-3">{producto.cantidad}</span>
-                            <Button
-                              variant="light"
-                              size="sm"
-                              className="border-0"
-                              onClick={() =>
-                                actualizarCantidad(producto.id, producto.cantidad + 1)
-                              }
-                            >
-                              <i className="bi bi-plus"></i>
-                            </Button>
+                              <Plus size={16} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+                            </button>
                           </div>
 
-                          {/* Subtotal del producto */}
-                          <div className="ms-auto fw-bold">
-                            {(producto.precio * producto.cantidad).toFixed(2)}€
-                          </div>
+                          <p className="cart-line__subtotal">
+                            {precioFormatter.format(producto.precio * producto.cantidad)}
+                          </p>
                         </div>
                       </div>
 
-                      {/* Botón para eliminar producto */}
-                      <Button
-                        variant="outline-danger"
-                        size="sm"
-                        className="ms-3 flex-shrink-0"
+                      <button
+                        type="button"
+                        className="cart-line__remove"
+                        aria-label={`Eliminar ${producto.nombre} del carrito`}
                         onClick={() => removeFromCarrito(producto.id, producto.tallaId)}
                       >
-                        <i className="bi bi-trash"></i>
-                      </Button>
-                    </div>
-                  ))}
-                </Card.Body>
-                {/* Footer con acciones del carrito */}
-                <Card.Footer className="bg-white d-flex justify-content-between">
-                  <Button variant="outline-secondary" size="sm" onClick={clearCarrito}>
-                    <i className="bi bi-trash me-1"></i> Vaciar carrito
-                  </Button>
-                  <Button variant="outline-primary" size="sm">
-                    <i className="bi bi-arrow-left me-1"></i> Seguir comprando
-                  </Button>
-                </Card.Footer>
-              </Card>
-            </Col>
+                        <Trash2 size={18} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+                      </button>
+                    </article>
+                  );
+                })}
 
-            {/* Columna derecha: Resumen del pedido */}
-            <Col lg={4}>
-              <Card className="shadow-sm">
-                <Card.Header className="bg-white">
-                  <h5 className="mb-0">Resumen del pedido</h5>
-                </Card.Header>
-                <Card.Body>
-                  {/* Subtotal */}
-                  <Row className="mb-2">
-                    <Col>Subtotal</Col>
-                    <Col className="text-end fw-medium">{subtotal.toFixed(2)}€</Col>
-                  </Row>
-                  {/* Total */}
-                  <Row className="border-top mt-2 pt-2 fw-bold">
-                    <Col>Total</Col>
-                    <Col className="text-end fs-5">{total.toFixed(2)}€</Col>
-                  </Row>
-                </Card.Body>
-                {/* Footer con botón de finalizar pedido */}
-                <Card.Footer className="bg-white p-3">
-                  <Button variant="primary" className="w-100 py-2" onClick={handleConfirmShow}>
-                    <i className="bi bi-credit-card me-2"></i> Finalizar pedido
-                  </Button>
-                  <div className="text-center mt-3">
-                    <small className="text-muted">
-                      <i className="bi bi-shield-lock me-1"></i> Pago seguro con cifrado SSL
-                    </small>
+                <div className="cart-lines__actions">
+                  <button
+                    type="button"
+                    className="action-btn action-btn--ghost"
+                    onClick={clearCarrito}
+                  >
+                    <Trash2 size={16} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+                    Vaciar carrito
+                  </button>
+                  <Link className="action-btn action-btn--ghost" to="/welcome">
+                    <ArrowLeft size={16} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+                    Seguir comprando
+                  </Link>
+                </div>
+              </section>
+
+              {/* Columna derecha: resumen pegajoso */}
+              <aside className="cart-summary" aria-labelledby="cart-summary-title">
+                <h2 id="cart-summary-title" className="cart-summary__title">
+                  Resumen del pedido
+                </h2>
+
+                <dl className="cart-summary__list">
+                  <div className="cart-summary__row">
+                    <dt>Subtotal</dt>
+                    <dd>{precioFormatter.format(subtotal)}</dd>
                   </div>
-                </Card.Footer>
-              </Card>
-            </Col>
-          </Row>
-        )}
-      </Container>
+                  <div className="cart-summary__row cart-summary__row--total">
+                    <dt>Total</dt>
+                    <dd>{precioFormatter.format(total)}</dd>
+                  </div>
+                </dl>
 
-      {/* Footer */}
-      <div className="mt-5">
-        <Footer />
-      </div>
+                <button
+                  type="button"
+                  className="action-btn action-btn--primary cart-summary__pay"
+                  onClick={handleConfirmShow}
+                >
+                  <CreditCard size={18} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+                  Finalizar pedido
+                </button>
+
+                <p className="cart-summary__note">
+                  <ShieldCheck size={16} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+                  Pago seguro con cifrado SSL
+                </p>
+              </aside>
+            </div>
+          )}
+        </div>
+      </main>
+
+      <Footer />
 
       {/* Modal de confirmación de pedido */}
-      <Modal show={showConfirm} onHide={handleConfirmClose} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Confirmar pedido</Modal.Title>
+      <Modal
+        show={showConfirm}
+        onHide={handleConfirmClose}
+        centered
+        className="cart-modal"
+        contentClassName="cart-modal__content"
+      >
+        <Modal.Header closeButton className="cart-modal__header">
+          <Modal.Title className="cart-modal__title">Confirmar pedido</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
-          ¿Seguro que quiere hacer este pedido?
+        <Modal.Body className="cart-modal__body">
+          <p>¿Seguro que quieres realizar este pedido?</p>
+          <p className="cart-modal__amount">
+            Total: <strong>{precioFormatter.format(total)}</strong>
+          </p>
         </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={handleConfirmClose}>
+        <Modal.Footer className="cart-modal__footer">
+          <button
+            type="button"
+            className="action-btn action-btn--ghost"
+            onClick={handleConfirmClose}
+          >
             No
-          </Button>
-          <Button variant="primary" onClick={handleConfirmYes}>
+          </button>
+          <button
+            type="button"
+            className="action-btn action-btn--primary"
+            onClick={handleConfirmYes}
+          >
             Sí, confirmar
-          </Button>
+          </button>
         </Modal.Footer>
       </Modal>
     </div>

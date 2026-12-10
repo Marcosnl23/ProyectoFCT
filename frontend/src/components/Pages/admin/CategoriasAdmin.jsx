@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Table, Button, Modal, Form, Alert } from "react-bootstrap";
+import { Table, Modal, Form } from "react-bootstrap";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import axios from "axios";
 
 const CategoriasAdmin = () => {
@@ -110,65 +111,88 @@ const CategoriasAdmin = () => {
   };
 
   return (
-    <div className="container mt-5">
-      <h1 className="mb-4">Gestión de Categorías</h1>
+    <div className="admin-page">
+      <header className="admin-page__head">
+        <div>
+          <h1 className="admin-page__title">Categorías</h1>
+          <p className="admin-page__meta">
+            {categorias.length} categoría{categorias.length === 1 ? "" : "s"} en
+            catálogo
+          </p>
+        </div>
+        <button
+          type="button"
+          className="admin-btn admin-btn--primary"
+          onClick={() => handleShowModal("add")}
+        >
+          <Plus size={18} strokeWidth={1.75} absoluteStrokeWidth aria-hidden="true" />
+          Agregar categoría
+        </button>
+      </header>
 
-      {error && <Alert variant="danger">{error}</Alert>}
+      {error && <p className="admin-alert" role="alert">{error}</p>}
 
-      <Button
-        variant="primary"
-        className="mb-3"
-        onClick={() => handleShowModal("add")}
-      >
-        Agregar Categoría
-      </Button>
-
-      <Table striped bordered hover>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Género</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {categorias.map((categoria) => (
-            <tr key={categoria.id}>
-              <td>{categoria.id}</td>
-              <td>{categoria.nombre}</td>
-              <td>{categoria.genero}</td>
-              <td>
-                <Button
-                  variant="warning"
-                  size="sm"
-                  className="me-2"
-                  onClick={() => handleShowModal("edit", categoria)}
-                >
-                  Editar
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => handleDelete(categoria.id)}
-                >
-                  Eliminar
-                </Button>
-              </td>
+      <div className="admin-table-wrap">
+        <Table responsive className="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Género</th>
+              <th>Acciones</th>
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {categorias.map((categoria) => (
+              <tr key={categoria.id}>
+                <td>{categoria.id}</td>
+                <td>{categoria.nombre}</td>
+                <td>{categoria.genero}</td>
+                <td>
+                  <div className="admin-row-actions">
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost admin-btn--icon"
+                      aria-label={`Editar ${categoria.nombre}`}
+                      onClick={() => handleShowModal("edit", categoria)}
+                    >
+                      <Pencil
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--danger admin-btn--icon"
+                      aria-label={`Eliminar ${categoria.nombre}`}
+                      onClick={() => handleDelete(categoria.id)}
+                    >
+                      <Trash2
+                        size={18}
+                        strokeWidth={1.75}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
 
       {/* Modal para agregar/editar categoría */}
-      <Modal show={showModal} onHide={handleCloseModal}>
+      <Modal show={showModal} onHide={handleCloseModal} className="admin-modal">
         <Modal.Header closeButton>
           <Modal.Title>
-            {modalType === "add" ? "Agregar Categoría" : "Editar Categoría"}
+            {modalType === "add" ? "Agregar categoría" : "Editar categoría"}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <Form onSubmit={handleSubmit}>
+          <Form onSubmit={handleSubmit} className="admin-form">
             <Form.Group controlId="formNombre">
               <Form.Label>Nombre</Form.Label>
               <Form.Control
@@ -193,9 +217,9 @@ const CategoriasAdmin = () => {
                 <option value="Unisex">Unisex</option>
               </Form.Control>
             </Form.Group>
-            <Button variant="primary" type="submit" className="mt-3">
+            <button type="submit" className="admin-btn admin-btn--primary admin-form__submit">
               Guardar
-            </Button>
+            </button>
           </Form>
         </Modal.Body>
       </Modal>

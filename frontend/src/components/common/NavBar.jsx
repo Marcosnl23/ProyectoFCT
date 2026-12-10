@@ -1,22 +1,26 @@
 import React, { useState, useEffect } from "react";
+import { Navbar, Container, Nav, NavDropdown, Form } from "react-bootstrap";
 import {
-  Navbar,
-  Container,
-  Nav,
-  NavDropdown,
-  Form,
-  Button,
-  InputGroup,
-  ListGroup,
-} from "react-bootstrap";
-import { Heart, Bag, Search, Person } from "react-bootstrap-icons";
-import { useLocation, useNavigate } from "react-router-dom";
+  Heart,
+  ShoppingBag,
+  Search,
+  User,
+  Settings,
+  History,
+  LogOut,
+} from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
 import "../../css/NavBar.css";
 import logo from "../../assets/logo.png";
-import  useFavoritosStore  from "../store/useFavoritosStore"; // Importar el store de favoritos
-import  useCarritoStore  from "../store/useCarritoStore"; // Importar el store de carrito
+import useFavoritosStore from "../store/useFavoritosStore"; // Store de favoritos
+import useCarritoStore from "../store/useCarritoStore"; // Store de carrito
+
+const precioFormatter = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
 function NavBar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -27,13 +31,15 @@ function NavBar() {
   const navigate = useNavigate();
 
   const { favoritos } = useFavoritosStore();
-  const { carrito } = useCarritoStore(); // Obtener el carrito desde el store
+  const { carrito } = useCarritoStore(); // Carrito desde el store
 
   // Calcular el número total de productos en el carrito
   const totalProductosCarrito = carrito.reduce(
     (acc, item) => acc + item.cantidad,
     0
   );
+
+  const hayFavoritos = favoritos.length > 0;
 
   // Estado para los datos del usuario
   const [user, setUser] = useState({
@@ -45,40 +51,42 @@ function NavBar() {
   });
 
   // Decodificar el token y obtener los datos del usuario
-    useEffect(() => {
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          const decodedToken = jwtDecode(token);
-          console.log("Token decodificado:", decodedToken);
-          const currentTime = Date.now() / 1000;
-  
-          if (decodedToken.exp < currentTime) {
-            console.warn("El token ha expirado. Redirigiendo al inicio de sesión...");
-            localStorage.removeItem("token");
-            navigate("/login");
-          } else {
-            // Extraer el rol correctamente del array role
-            const rol = decodedToken.role?.[0]?.authority || "USER";
-            console.log("Rol extraído:", rol);
-  
-            setUser({
-              username: decodedToken.sub || decodedToken.username || "",
-              nombre: decodedToken.nombre || "",
-              apellidos: decodedToken.apellidos || "",
-              email: decodedToken.email || "",
-              rol: rol
-            });
-          }
-        } catch (error) {
-          console.error("Error al decodificar el token:", error);
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        const decodedToken = jwtDecode(token);
+        console.log("Token decodificado:", decodedToken);
+        const currentTime = Date.now() / 1000;
+
+        if (decodedToken.exp < currentTime) {
+          console.warn(
+            "El token ha expirado. Redirigiendo al inicio de sesión..."
+          );
           localStorage.removeItem("token");
           navigate("/login");
-        }
-      }
-    }, [navigate]);
+        } else {
+          // Extraer el rol correctamente del array role
+          const rol = decodedToken.role?.[0]?.authority || "USER";
+          console.log("Rol extraído:", rol);
 
-  // Manejar el scroll para cambiar el estilo del navbar
+          setUser({
+            username: decodedToken.sub || decodedToken.username || "",
+            nombre: decodedToken.nombre || "",
+            apellidos: decodedToken.apellidos || "",
+            email: decodedToken.email || "",
+            rol: rol,
+          });
+        }
+      } catch (error) {
+        console.error("Error al decodificar el token:", error);
+        localStorage.removeItem("token");
+        navigate("/login");
+      }
+    }
+  }, [navigate]);
+
+  // Manejar el scroll para compactar el navbar
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
@@ -92,7 +100,7 @@ function NavBar() {
     setActivePath(location.pathname);
   }, [location]);
 
-  const isActive = (path) => (activePath === path ? "active" : "");
+  const isActive = (path) => (activePath === path ? "is-active" : "");
 
   // Llamada a la API cuando cambia el searchQuery
   useEffect(() => {
@@ -181,151 +189,208 @@ function NavBar() {
   };
 
   return (
-    <Navbar
-      expand="lg"
-      fixed="top"
-      className={`custom-navbar ${isScrolled ? "scrolled" : ""}`}
-    >
-      <Container>
-        <Navbar.Brand href="/welcome" className="d-flex align-items-center">
-          <img
-            src={logo}
-            height="36"
-            className="d-inline-block align-top me-2"
-            alt="Logo"
+    <>
+      <a className="skip-link" href="#main-content">
+        Saltar al contenido
+      </a>
+
+      <Navbar
+        expand="lg"
+        fixed="top"
+        className={`site-navbar ${isScrolled ? "site-navbar--scrolled" : ""}`}
+      >
+        <Container className="site-navbar__inner">
+          <Navbar.Brand as={Link} to="/welcome" className="site-brand">
+            <img
+              src={logo}
+              height="30"
+              width="30"
+              className="site-brand__mark"
+              alt=""
+              aria-hidden="true"
+            />
+            <span className="site-brand__word">Marcos Streetwear</span>
+          </Navbar.Brand>
+
+          <Navbar.Toggle
+            aria-controls="basic-navbar-nav"
+            aria-label="Abrir menú de navegación"
+            className="site-navbar__toggle"
           />
-          <span className="brand-text">Marcos Streetwear</span>
-        </Navbar.Brand>
 
-        <Navbar.Toggle aria-controls="basic-navbar-nav" className="border-0" />
-
-        <Navbar.Collapse id="basic-navbar-nav">
-          <Nav className="mx-auto">
-            <Nav.Link
-              href="/welcome"
-              className={`nav-link-custom mx-2 ${isActive("/welcome")}`}
-            >
-              Home
-            </Nav.Link>
-            <Nav.Link
-              href="/Contacto"
-              className={`nav-link-custom mx-2 ${isActive("/Contacto")}`}
-            >
-              Contacto
-            </Nav.Link>
+          <Navbar.Collapse id="basic-navbar-nav" className="site-navbar__collapse">
+            <Nav className="site-nav">
+              <Nav.Link
+                as={Link}
+                to="/welcome"
+                className={`site-nav__link ${isActive("/welcome")}`}
+              >
+                Tienda
+              </Nav.Link>
+              <Nav.Link
+                as={Link}
+                to="/Contacto"
+                className={`site-nav__link ${isActive("/Contacto")}`}
+              >
+                Contacto
+              </Nav.Link>
+            </Nav>
 
             <Form
               onSubmit={handleSearch}
-              className="d-flex mx-2 position-relative"
+              className="site-search"
+              role="search"
             >
-              <InputGroup className="rounded-pill border overflow-hidden bg-light">
+              <div className="site-search__field">
                 <Form.Control
                   type="search"
                   placeholder="Buscar productos..."
-                  aria-label="Buscar"
+                  aria-label="Buscar productos"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="border-0 bg-transparent shadow-none"
+                  className="site-search__input"
                   autoComplete="off"
                 />
-                <Button
-                  variant="transparent"
+                <button
                   type="submit"
-                  className="d-flex align-items-center justify-content-center"
+                  className="site-search__submit"
+                  aria-label="Buscar"
                 >
-                  <Search size={16} />
-                </Button>
-              </InputGroup>
+                  <Search
+                    size={16}
+                    strokeWidth={2}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
 
               {suggestions.length > 0 && (
-                <ListGroup
-                  className="position-absolute top-100 start-0 w-100 shadow-sm zindex-tooltip"
-                  style={{ maxHeight: "200px", overflowY: "auto" }}
-                >
+                <div className="site-search__suggestions">
                   {suggestions.map((suggestion, idx) => (
-                    <ListGroup.Item
+                    <button
                       key={suggestion.id || idx}
-                      action
+                      type="button"
+                      className="site-search__suggestion"
                       onClick={() => handleSuggestionClick(suggestion)}
                     >
-                      {suggestion.nombre}
-                    </ListGroup.Item>
+                      <span className="site-search__suggestion-name">
+                        {suggestion.nombre}
+                      </span>
+                      {suggestion.precio != null &&
+                        Number.isFinite(Number(suggestion.precio)) && (
+                        <span className="site-search__suggestion-price">
+                          {precioFormatter.format(Number(suggestion.precio))}
+                        </span>
+                      )}
+                    </button>
                   ))}
-                </ListGroup>
+                </div>
               )}
             </Form>
-          </Nav>
 
-          <Nav className="ms-auto d-flex align-items-center">
-            {/* Ícono de Favoritos */}
-            <Nav.Link
-              href="/favoritos"
-              className={`icon-link ${isActive("/favoritos")}`}
-              title="Favoritos"
-            >
-              <Heart size={20} />
-              <span className="badge bg-danger text-white ms-1">
-                {favoritos.length}
-              </span>
-            </Nav.Link>
-
-            {/* Ícono del Carrito */}
-            <Nav.Link
-              href="/cart"
-              className={`icon-link ${isActive("/cart")}`}
-              title="Carrito"
-            >
-              <Bag size={20} />
-              {totalProductosCarrito > 0 && (
-                <span className="badge bg-primary text-white ms-1">
-                  {totalProductosCarrito}
-                </span>
-              )}
-            </Nav.Link>
-
-            {/* Menú de Usuario */}
-            <NavDropdown
-              align="end"
-              title={
-                <span className="user-dropdown">
-                  <Person size={20} className="person-icon" />
-                </span>
-              }
-              id="basic-nav-dropdown"
-              className="user-dropdown-container"
-            >
-              <NavDropdown.Item
-                className="px-4 py-3"
-                style={{ minWidth: "250px" }}
+            <Nav className="site-actions">
+              {/* Favoritos */}
+              <Nav.Link
+                as={Link}
+                to="/favoritos"
+                className={`site-action ${isActive("/favoritos")}`}
+                aria-label={`Favoritos (${favoritos.length})`}
+                aria-pressed={hayFavoritos}
+                title="Favoritos"
               >
-                <div className="d-flex flex-column">
+                <Heart
+                  size={20}
+                  strokeWidth={1.75}
+                  absoluteStrokeWidth
+                  fill={hayFavoritos ? "currentColor" : "none"}
+                  aria-hidden="true"
+                />
+                <span className="site-action__count" aria-hidden="true">
+                  {favoritos.length}
+                </span>
+              </Nav.Link>
+
+              {/* Carrito */}
+              <Nav.Link
+                as={Link}
+                to="/cart"
+                className={`site-action ${isActive("/cart")}`}
+                aria-label={`Carrito (${totalProductosCarrito} artículos)`}
+                title="Carrito"
+              >
+                <ShoppingBag
+                  size={20}
+                  strokeWidth={1.75}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+                {totalProductosCarrito > 0 && (
+                  <span
+                    className="site-action__count site-action__count--filled"
+                    aria-hidden="true"
+                  >
+                    {totalProductosCarrito}
+                  </span>
+                )}
+              </Nav.Link>
+
+              {/* Menú de usuario */}
+              <NavDropdown
+                align="end"
+                title={
+                  <span className="site-action site-action--user">
+                    <User
+                      size={20}
+                      strokeWidth={1.75}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                    <span className="visually-hidden">Cuenta</span>
+                  </span>
+                }
+                id="user-nav-dropdown"
+                className="site-user-menu"
+              >
+                <NavDropdown.ItemText className="site-user__meta">
                   <strong>
                     {user.nombre} {user.apellidos}
                   </strong>
-                  <small className="text-muted">{user.email}</small>
-                </div>
-              </NavDropdown.Item>
-              {user.rol?.toLowerCase() === "admin" && (
-                <NavDropdown.Item href="/admin" className={isActive("/admin")}>
-                  <i className="bi bi-gear me-2"></i> Panel Admin
+                  <small>{user.email}</small>
+                </NavDropdown.ItemText>
+
+                {user.rol?.toLowerCase() === "admin" && (
+                  <NavDropdown.Item
+                    as={Link}
+                    to="/admin"
+                    className={isActive("/admin")}
+                  >
+                    <Settings
+                      size={16}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    Panel Admin
+                  </NavDropdown.Item>
+                )}
+
+                <NavDropdown.Item as={Link} to="/historial" className={isActive("/historial")}>
+                  <History size={16} strokeWidth={1.75} aria-hidden="true" />
+                  Historial de Pedidos
                 </NavDropdown.Item>
-              )}
-              <NavDropdown.Item
-                href="/historial"
-                className={isActive("/historial")}
-              >
-                <i className="bi bi-clock-history me-2"></i> Historial de
-                Pedidos
-              </NavDropdown.Item>
-              <NavDropdown.Divider />
-              <NavDropdown.Item onClick={handleLogout} className="logout-item">
-                <i className="bi bi-box-arrow-right me-2"></i> Cerrar Sesión
-              </NavDropdown.Item>
-            </NavDropdown>
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+
+                <NavDropdown.Divider />
+
+                <NavDropdown.Item onClick={handleLogout} className="logout-item">
+                  <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
+                  Cerrar Sesión
+                </NavDropdown.Item>
+              </NavDropdown>
+            </Nav>
+          </Navbar.Collapse>
+        </Container>
+      </Navbar>
+    </>
   );
 }
 
